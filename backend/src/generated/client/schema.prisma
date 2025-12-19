@@ -1,0 +1,613 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../backend/src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------       
+// ENUMS (STRICT CONTROL)
+// ----------------------------------------------------------------------       
+
+enum UserRole {
+  visitor
+  customer
+  provider
+  partner
+  admin
+  moderator
+}
+
+enum PartnerType {
+  affiliate
+  marketing
+  media
+  brand
+  institutional
+}
+
+enum VerificationLevel {
+  none
+  basic
+  verified
+  federated
+  premium
+}
+
+enum SportType {
+  SURF
+  KITESURF
+  SUP
+  DIVE
+  WINDSURF
+  WINGFOIL
+  // BOATS, YACHTS, CRUISES are STRICTLY EXCLUDED
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  SUSPENDED
+  ARCHIVED
+}
+
+enum BookingStatus {
+  DRAFT
+  AWAITING_PAYMENT
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentProvider {
+  CMI
+  STRIPE
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  HELD
+}
+
+enum DocumentType {
+  IDENTITY
+  INSURANCE
+  CERTIFICATION
+  BUSINESS_LICENSE
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum IncidentSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IncidentStatus {
+  REPORTED
+  INVESTIGATING
+  RESOLVED
+  CLOSED
+}
+
+enum CommissionTargetType {
+  GLOBAL
+  SPORT
+  PROVIDER
+  PARTNER
+  CAMPAIGN
+  EVENT
+}
+
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+  PRO
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  EXTREME
+}
+
+// ----------------------------------------------------------------------       
+// 1. CORE USERS & ROLES
+// ----------------------------------------------------------------------       
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String?
+  phoneNumber  String?
+  role         UserRole @default(customer)
+  isSuspended  Boolean  @default(false)
+
+  // Auditing
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft Delete
+
+  // Profiles
+  providerProfile Provider?
+  partnerProfile  Partner?
+  customerId      String? // For future use if we split customer data
+
+  // Relations
+  bookings        Booking[]
+  reviews         Review[]
+  incidentReports IncidentReport[]
+  auditLogs       AuditLog[] // Logs of actions performed BY this user
+
+  // Owned Referral (User as Referrer)
+  referrals Referral[]
+}
+
+// ----------------------------------------------------------------------       
+// 2. SUPPLY SIDE: PROVIDERS, INSTRUCTORS, LOCATIONS
+// ----------------------------------------------------------------------       
+
+model Provider {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  businessName      String
+  bio               String?
+  website           String?
+  logoUrl           String?
+  verificationLevel VerificationLevel @default(none)
+  isVerified        Boolean           @default(false)
+  onboardingStep    Int               @default(1)
+  adminNotes        String?
+
+  // Auditing
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  listings        Listing[]
+  instructors     Instructor[]
+  documents       Document[]
+  payouts         Payout[]
+  commissionRules CommissionRule[] // Specific rules for this provider       
+}
+
+model Instructor {
+  id         String   @id @default(uuid())
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id])
+
+  fullName       String
+  bio            String?
+  photoUrl       String?
+  languages      String[]
+  certifications Certification[] // Link to Certs
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  listings          Listing[] // Listings they are assigned to lead
+  availabilitySlots AvailabilitySlot[]
+}
+
+model Certification {
+  id          String    @id @default(uuid())
+  name        String
+  issuingBody String // e.g. PADI, IKO
+  validUntil  DateTime?
+  imageUrl    String?
+
+  instructorId String?
+  instructor   Instructor? @relation(fields: [instructorId], references: [id])
+
+  // Can also be attached to Provider general business certs
+  providerId String? // Logic to resolve: if instructorId is null, check provider
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Equipment {
+  id         String @id @default(uuid())
+  providerId String
+  // provider       Provider  @relation(fields: [providerId], references: [id]) // Optional: explicit relation if needed
+
+  name      String
+  type      String // e.g. Board, Wetsuit, Kite
+  quantity  Int     @default(1)
+  condition String? // New, Used
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+model Location {
+  id          String   @id @default(uuid())
+  name        String // e.g. "Dakhla Lagoon"
+  city        String
+  slug        String   @unique
+  coordinates Json? // { lat: ..., lng: ... }
+  description String?
+  coverImage  String?
+  images      String[]
+
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  listings Listing[]
+}
+
+model Sport {
+  id          String    @id @default(uuid())
+  type        SportType @unique // Strict Enum: NO BOATS
+  name        String // Display name: "Kitesurfing"
+  slug        String    @unique
+  description String?
+
+  // Rules Engine
+  allowedLevels      DifficultyLevel[]
+  riskLevel          RiskLevel         @default(MEDIUM)
+  requiredCerts      String[] // Names of required certs for participants    
+  weatherConstraints Json?
+  safetyMarkdown     String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  listings        Listing[]
+  commissionRules CommissionRule[]
+}
+
+// ----------------------------------------------------------------------       
+// 3. PRODUCT: LISTINGS & AVAILABILITY
+// ----------------------------------------------------------------------       
+
+model Listing {
+  id          String        @id @default(uuid())
+  title       String
+  slug        String        @unique
+  description String
+  status      ListingStatus @default(DRAFT)
+
+  // Relationships
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id])
+
+  sportId String
+  sport   Sport  @relation(fields: [sportId], references: [id])
+
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id])
+
+  instructors Instructor[] // Many-to-Many potential (usually 1, but could be team)
+
+  // Details
+  durationMinutes    Int
+  price              Decimal         @db.Decimal(10, 2)
+  currency           String          @default("MAD")
+  capacityPerSession Int             @default(1)
+  difficultyLevel    DifficultyLevel
+
+  includedEquipment  String[] // e.g. ["Wetsuit", "Board"]
+  requirements       String[] // e.g. ["Must swim"]
+  safetyRules        String?
+  cancellationPolicy String?
+  images             String[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Availability
+  availabilitySlots AvailabilitySlot[]
+  bookings          Booking[]
+  reviews           Review[]
+}
+
+model AvailabilitySlot {
+  id        String  @id @default(uuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id])
+
+  instructorId String?
+  instructor   Instructor? @relation(fields: [instructorId], references: [id])
+
+  startTime         DateTime
+  endTime           DateTime
+  totalCapacity     Int
+  remainingCapacity Int
+
+  isLocked Boolean @default(false) // For transaction safety
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+// ----------------------------------------------------------------------       
+// 4. DEMAND SIDE: BOOKINGS
+// ----------------------------------------------------------------------       
+
+model Booking {
+  id      String @id @default(uuid())
+  shortId String @unique // formatted ID for users (e.g. BK-1234)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id])
+
+  status BookingStatus @default(DRAFT)
+
+  // Date/Time Snapshot
+  bookedDate DateTime
+  startTime  DateTime
+  endTime    DateTime
+
+  // Financials
+  totalPrice Decimal @db.Decimal(10, 2)
+  currency   String  @default("MAD")
+
+  // Commission Snapshot (Calculated at booking time)
+  commissionRate Decimal @db.Decimal(5, 2)
+  platformFee    Decimal @db.Decimal(10, 2)
+  providerNet    Decimal @db.Decimal(10, 2)
+
+  // Tracking
+  referralId String?
+  referral   Referral? @relation(fields: [referralId], references: [id])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  participants    BookingParticipant[]
+  payments        Payment[]
+  reviews         Review[]
+  incidentReports IncidentReport[]
+}
+
+model BookingParticipant {
+  id        String  @id @default(uuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
+  fullName String
+  age      Int?
+  weightKg Int? // For equipment sizing
+  shoeSize Int? // For equipment sizing
+
+  signedWaiver Boolean @default(false)
+
+  createdAt DateTime @default(now())
+}
+
+// ----------------------------------------------------------------------
+// 5. FINANCIALS: PAYMENTS, PAYOUTS, COMMISSIONS
+// ----------------------------------------------------------------------       
+
+model Payment {
+  id        String  @id @default(uuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
+  provider   PaymentProvider // CMI or STRIPE
+  externalId String // Stripe PaymentIntent ID or CMI Transaction ID
+  amount     Decimal         @db.Decimal(10, 2)
+  currency   String
+  status     PaymentStatus   @default(PENDING)
+  metadata   Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Payout {
+  id         String   @id @default(uuid())
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id])
+
+  amount      Decimal      @db.Decimal(10, 2)
+  currency    String
+  status      PayoutStatus @default(PENDING)
+  periodStart DateTime
+  periodEnd   DateTime
+  processedAt DateTime?
+  reference   String? // Bank transfer ref
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CommissionRule {
+  id         String               @id @default(uuid())
+  name       String
+  targetType CommissionTargetType @default(GLOBAL)
+
+  // Optional links depending on target type
+  providerId String?
+  provider   Provider? @relation(fields: [providerId], references: [id])
+
+  sportId String?
+  sport   Sport?  @relation(fields: [sportId], references: [id])
+
+  partnerId String? // Manual mapping if needed
+
+  percentage  Decimal  @db.Decimal(5, 2)
+  fixedAmount Decimal? @db.Decimal(10, 2)
+
+  isActive Boolean @default(true)
+  priority Int     @default(0) // Higher priority overrides lower
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ----------------------------------------------------------------------       
+// 6. GROWTH: PARTNERS, REFERRALS, CAMPAIGNS
+// ----------------------------------------------------------------------       
+
+model Partner {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  type        PartnerType @default(affiliate)
+  companyName String?
+  taxId       String?
+  isApproved  Boolean     @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  referrals Referral[]
+  campaigns Campaign[]
+}
+
+model Campaign {
+  id   String @id @default(uuid())
+  name String
+  code String @unique
+
+  partnerId String?
+  partner   Partner? @relation(fields: [partnerId], references: [id])
+
+  startDate DateTime
+  endDate   DateTime?
+  isActive  Boolean   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  referrals Referral[]
+}
+
+model Referral {
+  id   String @id @default(uuid())
+  code String // The actual code used (from Campaign or User)     
+
+  referrerUserId String?
+  referrerUser   User?   @relation(fields: [referrerUserId], references: [id])
+
+  partnerId String?
+  partner   Partner? @relation(fields: [partnerId], references: [id])
+
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id])
+
+  // Stats
+  clicks      Int @default(0)
+  conversions Int @default(0)
+
+  bookings Booking[] // Linked bookings
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ----------------------------------------------------------------------
+// 7. TRUST & SAFETY: REVIEWS, DOCUMENTS, INCIDENTS, AUDIT
+// ----------------------------------------------------------------------       
+
+model Review {
+  id        String  @id @default(uuid())
+  bookingId String  @unique // One review per booking
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id])
+
+  rating        Int // 1-5
+  comment       String?
+  providerReply String?
+  isPublic      Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id])
+
+  type            DocumentType
+  url             String
+  status          DocumentStatus @default(PENDING)
+  rejectionReason String?
+  expiryDate      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model IncidentReport {
+  id     String @id @default(uuid())
+  userId String // Reporter
+  user   User   @relation(fields: [userId], references: [id])
+
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+
+  severity    IncidentSeverity @default(LOW)
+  status      IncidentStatus   @default(REPORTED)
+  description String
+  adminNotes  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id     String  @id @default(uuid())
+  userId String? // Who did it
+  user   User?   @relation(fields: [userId], references: [id])
+
+  action    String // e.g. "APPROVE_PROVIDER"
+  entity    String // e.g. "Provider"
+  entityId  String // e.g. provider.id
+  metadata  Json? // Before/After state
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,18 @@
+﻿src/app/dashboard/admin/content/page.tsx(29,22): error TS2345: Argument of type 'AxiosResponse<any, any, {}>' is not assignable to parameter of type 'SetStateAction<any[]>'.
+src/app/dashboard/customer/settings/page.tsx(45,40): error TS2339: Property 'name' does not exist on type 'User'.
+src/app/dashboard/customer/settings/page.tsx(48,104): error TS2339: Property 'name' does not exist on type 'User'.
+src/app/dashboard/partner/page.tsx(160,46): error TS2304: Cannot find name 'generateLink'.
+src/app/dashboard/provider/bookings/page.tsx(63,169): error TS2367: This comparison appears to be unintentional because the types '"DRAFT" | "CONFIRMED" | "COMPLETED" | "CANCELLED"' and '"confirmed"' have no overlap.
+src/app/dashboard/provider/bookings/page.tsx(64,45): error TS2367: This comparison appears to be unintentional because the types '"DRAFT" | "CONFIRMED" | "COMPLETED" | "CANCELLED"' and '"pending"' have no overlap.
+src/app/dashboard/provider/bookings/page.tsx(66,90): error TS2367: This comparison appears to be unintentional because the types '"DRAFT" | "CONFIRMED" | "COMPLETED" | "CANCELLED"' and '"confirmed"' have no overlap.
+src/app/dashboard/provider/bookings/page.tsx(66,140): error TS2367: This comparison appears to be unintentional because the types '"DRAFT" | "CONFIRMED" | "COMPLETED" | "CANCELLED"' and '"pending"' have no overlap.
+src/app/dashboard/provider/bookings/page.tsx(71,97): error TS2339: Property 'activity' does not exist on type 'Booking'.
+src/app/dashboard/provider/bookings/page.tsx(73,152): error TS2339: Property 'date' does not exist on type 'Booking'.
+src/app/dashboard/provider/bookings/page.tsx(74,149): error TS2339: Property 'date' does not exist on type 'Booking'.
+src/app/dashboard/provider/bookings/page.tsx(75,145): error TS2339: Property 'name' does not exist on type 'User'.
+src/app/dashboard/provider/bookings/page.tsx(87,38): error TS2367: This comparison appears to be unintentional because the types '"DRAFT" | "CONFIRMED" | "COMPLETED" | "CANCELLED"' and '"pending"' have no overlap.
+src/app/dashboard/provider/bookings/page.tsx(103,38): error TS2367: This comparison appears to be unintentional because the types '"DRAFT" | "CONFIRMED" | "COMPLETED" | "CANCELLED"' and '"confirmed"' have no overlap.
+src/app/destinations/page.tsx(36,35): error TS2339: Property 'map' does not exist on type 'unknown'.
+src/app/marketplace/page.tsx(61,44): error TS2339: Property 'length' does not exist on type 'unknown'.
+src/app/marketplace/page.tsx(70,36): error TS2339: Property 'length' does not exist on type 'unknown'.
+src/app/marketplace/page.tsx(72,44): error TS2339: Property 'map' does not exist on type 'unknown'.
