@@ -45,4 +45,7 @@ ENV PORT 3000
 # set hostname to localhost
 ENV HOSTNAME "0.0.0.0"
 
+# Optimize for 512MB container
+ENV NODE_OPTIONS="--max-old-space-size=460"
+
 CMD ["node", "server.js"]

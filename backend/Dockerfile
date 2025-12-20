@@ -29,5 +29,8 @@ COPY --from=builder /app/dist ./dist
 # Expose the application port
 EXPOSE 4000
 
+# Optimize for 512MB container
+ENV NODE_OPTIONS="--max-old-space-size=460"
+
 # Start the application
 CMD ["npm", "run", "start:prod"]
