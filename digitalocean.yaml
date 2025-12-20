@@ -16,6 +16,21 @@ services:
     type: SECRET
   - key: NODE_OPTIONS
     value: "--max-old-space-size=460"
+  - key: SPACES_KEY
+    scope: RUN_TIME
+    type: SECRET
+  - key: SPACES_SECRET
+    scope: RUN_TIME
+    type: SECRET
+  - key: SPACES_ENDPOINT
+    scope: RUN_TIME
+    value: "https://fra1.digitaloceanspaces.com"
+  - key: SPACES_BUCKET
+    scope: RUN_TIME
+    value: "nauticalsports-assets"
+  - key: SPACES_REGION
+    scope: RUN_TIME
+    value: "fra1"
 
 - name: frontend
   dockerfile_path: frontend/Dockerfile
