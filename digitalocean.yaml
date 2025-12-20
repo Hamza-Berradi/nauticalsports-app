@@ -6,7 +6,7 @@ services:
   source_dir: .
   http_port: 8080
   instance_count: 1
-  instance_size_slug: basic-xxs
+  instance_size_slug: basic-xs
   envs:
   - key: DATABASE_URL
     scope: RUN_TIME
@@ -15,7 +15,7 @@ services:
     scope: RUN_TIME
     type: SECRET
   - key: NODE_OPTIONS
-    value: "--max-old-space-size=460"
+    value: "--max-old-space-size=760"
   - key: PORT
     value: "8080"
   - key: SPACES_KEY
@@ -39,13 +39,13 @@ services:
   source_dir: .
   http_port: 8080
   instance_count: 1
-  instance_size_slug: basic-xxs
+  instance_size_slug: basic-xs
   envs:
   - key: NEXT_PUBLIC_API_URL
     scope: RUN_TIME
     value: ${backend.PUBLIC_URL}
   - key: NODE_OPTIONS
-    value: "--max-old-space-size=460"
+    value: "--max-old-space-size=760"
   - key: PORT
     value: "8080"
 
