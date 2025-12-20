@@ -1,0 +1,9 @@
+node_modules
+.git
+.vscode
+.trae
+backend/node_modules
+backend/dist
+frontend/node_modules
+frontend/.next
+frontend/out

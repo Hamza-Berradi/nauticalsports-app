@@ -1,19 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { PayPalService } from './paypal.service';
 
 @Injectable()
 export class PaymentsService {
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private prisma: PrismaService,
+    private paypalService: PayPalService,
+  ) { }
 
   async createIntent(amount: number) {
-    // In a real app, this would call Stripe to create a PaymentIntent
-    // For now, we return a mock success and client secret
-    return {
-      clientSecret: 'mock_sk_' + Math.random().toString(36).substring(7),
-      amount,
-      currency: 'mad',
-      status: 'pending',
-    };
+    // Maps to PayPal Create Order
+    // Note: 'createIntent' is naming left over from Stripe, but we can reuse the method signature for now
+    // or refactor to 'createOrder'. Keeping signature to minimize controller changes.
+    return this.paypalService.createOrder(amount, 'USD'); // PayPal Sandbox often easier with USD default, or MAD if account supports it
   }
 
   async confirmPayment(bookingId: string, transactionId: string) {

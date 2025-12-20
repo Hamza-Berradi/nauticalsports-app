@@ -8659,7 +8659,6 @@ export namespace Prisma {
     name: number
     city: number
     slug: number
-    coordinates: number
     description: number
     coverImage: number
     images: number
@@ -8696,7 +8695,6 @@ export namespace Prisma {
     name?: true
     city?: true
     slug?: true
-    coordinates?: true
     description?: true
     coverImage?: true
     images?: true
@@ -8782,7 +8780,6 @@ export namespace Prisma {
     name: string
     city: string
     slug: string
-    coordinates: JsonValue | null
     description: string | null
     coverImage: string | null
     images: string[]
@@ -8812,7 +8809,6 @@ export namespace Prisma {
     name?: boolean
     city?: boolean
     slug?: boolean
-    coordinates?: boolean
     description?: boolean
     coverImage?: boolean
     images?: boolean
@@ -8827,7 +8823,6 @@ export namespace Prisma {
     name?: boolean
     city?: boolean
     slug?: boolean
-    coordinates?: boolean
     description?: boolean
     coverImage?: boolean
     images?: boolean
@@ -8840,7 +8835,6 @@ export namespace Prisma {
     name?: boolean
     city?: boolean
     slug?: boolean
-    coordinates?: boolean
     description?: boolean
     coverImage?: boolean
     images?: boolean
@@ -8864,7 +8858,6 @@ export namespace Prisma {
       name: string
       city: string
       slug: string
-      coordinates: Prisma.JsonValue | null
       description: string | null
       coverImage: string | null
       images: string[]
@@ -9268,7 +9261,6 @@ export namespace Prisma {
     readonly name: FieldRef<"Location", 'String'>
     readonly city: FieldRef<"Location", 'String'>
     readonly slug: FieldRef<"Location", 'String'>
-    readonly coordinates: FieldRef<"Location", 'Json'>
     readonly description: FieldRef<"Location", 'String'>
     readonly coverImage: FieldRef<"Location", 'String'>
     readonly images: FieldRef<"Location", 'String[]'>
@@ -25692,7 +25684,6 @@ export namespace Prisma {
     name: 'name',
     city: 'city',
     slug: 'slug',
-    coordinates: 'coordinates',
     description: 'description',
     coverImage: 'coverImage',
     images: 'images',
@@ -26084,13 +26075,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Json'
-   */
-  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-  /**
    * Reference to a field of type 'SportType'
    */
   export type EnumSportTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SportType'>
@@ -26129,6 +26113,13 @@ export namespace Prisma {
    * Reference to a field of type 'RiskLevel[]'
    */
   export type ListEnumRiskLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RiskLevel[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
     
 
 
@@ -26773,7 +26764,6 @@ export namespace Prisma {
     name?: StringFilter<"Location"> | string
     city?: StringFilter<"Location"> | string
     slug?: StringFilter<"Location"> | string
-    coordinates?: JsonNullableFilter<"Location">
     description?: StringNullableFilter<"Location"> | string | null
     coverImage?: StringNullableFilter<"Location"> | string | null
     images?: StringNullableListFilter<"Location">
@@ -26787,7 +26777,6 @@ export namespace Prisma {
     name?: SortOrder
     city?: SortOrder
     slug?: SortOrder
-    coordinates?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     coverImage?: SortOrderInput | SortOrder
     images?: SortOrder
@@ -26804,7 +26793,6 @@ export namespace Prisma {
     NOT?: LocationWhereInput | LocationWhereInput[]
     name?: StringFilter<"Location"> | string
     city?: StringFilter<"Location"> | string
-    coordinates?: JsonNullableFilter<"Location">
     description?: StringNullableFilter<"Location"> | string | null
     coverImage?: StringNullableFilter<"Location"> | string | null
     images?: StringNullableListFilter<"Location">
@@ -26818,7 +26806,6 @@ export namespace Prisma {
     name?: SortOrder
     city?: SortOrder
     slug?: SortOrder
-    coordinates?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     coverImage?: SortOrderInput | SortOrder
     images?: SortOrder
@@ -26837,7 +26824,6 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Location"> | string
     city?: StringWithAggregatesFilter<"Location"> | string
     slug?: StringWithAggregatesFilter<"Location"> | string
-    coordinates?: JsonNullableWithAggregatesFilter<"Location">
     description?: StringNullableWithAggregatesFilter<"Location"> | string | null
     coverImage?: StringNullableWithAggregatesFilter<"Location"> | string | null
     images?: StringNullableListFilter<"Location">
@@ -28744,7 +28730,6 @@ export namespace Prisma {
     name: string
     city: string
     slug: string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: string | null
     coverImage?: string | null
     images?: LocationCreateimagesInput | string[]
@@ -28758,7 +28743,6 @@ export namespace Prisma {
     name: string
     city: string
     slug: string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: string | null
     coverImage?: string | null
     images?: LocationCreateimagesInput | string[]
@@ -28772,7 +28756,6 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     city?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: NullableStringFieldUpdateOperationsInput | string | null
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     images?: LocationUpdateimagesInput | string[]
@@ -28786,7 +28769,6 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     city?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: NullableStringFieldUpdateOperationsInput | string | null
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     images?: LocationUpdateimagesInput | string[]
@@ -28800,7 +28782,6 @@ export namespace Prisma {
     name: string
     city: string
     slug: string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: string | null
     coverImage?: string | null
     images?: LocationCreateimagesInput | string[]
@@ -28813,7 +28794,6 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     city?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: NullableStringFieldUpdateOperationsInput | string | null
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     images?: LocationUpdateimagesInput | string[]
@@ -28826,7 +28806,6 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     city?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: NullableStringFieldUpdateOperationsInput | string | null
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     images?: LocationUpdateimagesInput | string[]
@@ -30908,35 +30887,12 @@ export namespace Prisma {
   export type EquipmentSumOrderByAggregateInput = {
     quantity?: SortOrder
   }
-  export type JsonNullableFilter<$PrismaModel = never> = 
-    | PatchUndefined<
-        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-  }
 
   export type LocationCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
     city?: SortOrder
     slug?: SortOrder
-    coordinates?: SortOrder
     description?: SortOrder
     coverImage?: SortOrder
     images?: SortOrder
@@ -30965,31 +30921,6 @@ export namespace Prisma {
     updatedAt?: SortOrder
     deletedAt?: SortOrder
   }
-  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> = 
-    | PatchUndefined<
-        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedJsonNullableFilter<$PrismaModel>
-    _max?: NestedJsonNullableFilter<$PrismaModel>
-  }
 
   export type EnumSportTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.SportType | EnumSportTypeFieldRefInput<$PrismaModel>
@@ -31011,6 +30942,28 @@ export namespace Prisma {
     in?: $Enums.RiskLevel[] | ListEnumRiskLevelFieldRefInput<$PrismaModel>
     notIn?: $Enums.RiskLevel[] | ListEnumRiskLevelFieldRefInput<$PrismaModel>
     not?: NestedEnumRiskLevelFilter<$PrismaModel> | $Enums.RiskLevel
+  }
+  export type JsonNullableFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
   export type SportCountOrderByAggregateInput = {
@@ -31073,6 +31026,31 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumRiskLevelFilter<$PrismaModel>
     _max?: NestedEnumRiskLevelFilter<$PrismaModel>
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type EnumListingStatusFilter<$PrismaModel = never> = {
@@ -34139,28 +34117,6 @@ export namespace Prisma {
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
   }
-  export type NestedJsonNullableFilter<$PrismaModel = never> = 
-    | PatchUndefined<
-        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<NestedJsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-  }
 
   export type NestedEnumSportTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.SportType | EnumSportTypeFieldRefInput<$PrismaModel>
@@ -34194,6 +34150,28 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumRiskLevelFilter<$PrismaModel>
     _max?: NestedEnumRiskLevelFilter<$PrismaModel>
+  }
+  export type NestedJsonNullableFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
   export type NestedEnumListingStatusFilter<$PrismaModel = never> = {
@@ -36151,7 +36129,6 @@ export namespace Prisma {
     name: string
     city: string
     slug: string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: string | null
     coverImage?: string | null
     images?: LocationCreateimagesInput | string[]
@@ -36164,7 +36141,6 @@ export namespace Prisma {
     name: string
     city: string
     slug: string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: string | null
     coverImage?: string | null
     images?: LocationCreateimagesInput | string[]
@@ -36448,7 +36424,6 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     city?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: NullableStringFieldUpdateOperationsInput | string | null
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     images?: LocationUpdateimagesInput | string[]
@@ -36461,7 +36436,6 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     city?: StringFieldUpdateOperationsInput | string
     slug?: StringFieldUpdateOperationsInput | string
-    coordinates?: NullableJsonNullValueInput | InputJsonValue
     description?: NullableStringFieldUpdateOperationsInput | string | null
     coverImage?: NullableStringFieldUpdateOperationsInput | string | null
     images?: LocationUpdateimagesInput | string[]

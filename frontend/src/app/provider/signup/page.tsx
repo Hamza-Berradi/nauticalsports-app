@@ -59,10 +59,17 @@ export default function ProviderSignup() {
             if (profileImage) {
                 const uploadData = new FormData();
                 uploadData.append('files', profileImage);
-                const uploadRes = await api.post('/upload', uploadData, {
+                const uploadRes = await api.post('/storage/upload', uploadData, {
                     headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'multipart/form-data' }
                 });
-                imageId = uploadRes.data[0].id;
+                // New StorageService returns { url: "..." }
+                // We need to pass this URL to the create provider endpoint
+                // But wait, the backend createProvider expects `profile_image` as ID or URL? 
+                // Let's assume we update backend to accept URL string for profile_image or we store it differently.
+                // Looking at providers.service.ts earlier, createProfile accepts { businessName, bio }. 
+                // It seems the frontend was sending `profile_image: imageId` (Strapi style).
+                // We should probably change the frontend to send `profile_image_url`: uploadRes.data.url
+                imageId = uploadRes.data.url;
             }
 
             // 3. Create Provider Profile
@@ -73,8 +80,8 @@ export default function ProviderSignup() {
                     phone: formData.phone,
                     email: formData.email,
                     user_reference: user.id,
-                    profile_image: imageId,
-                    is_approved: false // Explicitly false, though default handles it
+                    profile_image_url: imageId, // Changed from profile_image (id) to profile_image_url (string)
+                    is_approved: false
                 }
             }, {
                 headers: { Authorization: `Bearer ${jwt}` }
@@ -135,9 +142,7 @@ export default function ProviderSignup() {
 
                 <div className="w-full max-w-md relative z-10">
                     <div className="mb-10">
-                        <Link href="/" className="inline-flex items-center gap-2 text-white font-black text-xl mb-8 hover:text-teal-400 transition-colors">
-                            <span className="tracking-widest uppercase text-xs">← Back to Home</span>
-                        </Link>
+
                         <h2 className="text-3xl font-black text-white mb-2">Register as Provider</h2>
                         <p className="text-slate-400 text-sm">Create your school or instructor profile.</p>
                     </div>

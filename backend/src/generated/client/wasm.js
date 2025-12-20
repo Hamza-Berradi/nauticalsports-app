@@ -193,7 +193,6 @@ exports.Prisma.LocationScalarFieldEnum = {
   name: 'name',
   city: 'city',
   slug: 'slug',
-  coordinates: 'coordinates',
   description: 'description',
   coverImage: 'coverImage',
   images: 'images',

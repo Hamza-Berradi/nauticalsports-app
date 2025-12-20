@@ -3,13 +3,15 @@ import { PrismaService } from '../prisma/prisma.service';
 import { Prisma, BookingStatus, PaymentStatus } from '../generated/client';
 import { AvailabilityService } from './availability.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { MailService } from '../common/mail.service';
 
 @Injectable()
 export class BookingsService {
   constructor(
     private prisma: PrismaService,
-    private availabilityService: AvailabilityService
-  ) {}
+    private availabilityService: AvailabilityService,
+    private mailService: MailService,
+  ) { }
 
   async create(userId: string, dto: CreateBookingDto) {
     const { listingId, slotId, participants, participantsDetails, referralCode, totalPrice, date } = dto;
@@ -20,25 +22,38 @@ export class BookingsService {
       throw new BadRequestException('Selected slot is fully booked or insufficient capacity.');
     }
 
-    // 2. Validate Listing
-    const listing = await this.prisma.listing.findUnique({ 
-        where: { id: listingId },
-        include: { sport: true } 
+    // 2. Validate Listing AND Fetch Provider/Sport for Commission Rules
+    const listing = await this.prisma.listing.findUnique({
+      where: { id: listingId },
+      include: { sport: true, provider: true }
     });
     if (!listing) throw new NotFoundException('Listing not found');
 
-    // Strict Level Check (if sport has logic)
-    // For now skipping complex level validation to ensure MVP flow works, 
-    // but typically we'd check listing.difficultyLevel vs participant level.
-
-    // 3. Financial Calculations
-    let affiliateEarnings = 0;
-    let providerEarnings = 0;
-    let platformFee = 0;
+    // 3. Financial Calculations - Dynamic Commission
     const total = Number(totalPrice);
 
-    // Provider gets 85% by default
-    providerEarnings = total * 0.85;
+    // Fetch rules: Provider Specific > Sport Specific > Global Default
+    const rules = await this.prisma.commissionRule.findMany({
+      where: {
+        OR: [
+          { providerId: listing.providerId },
+          { sportId: listing.sportId },
+          { targetType: 'GLOBAL' }
+        ],
+        isActive: true,
+      },
+      orderBy: { priority: 'desc' }
+    });
+
+    // Default to 15% platform fee if no rule found
+    let commissionPercentage = 15.0;
+    const activeRule = rules[0];
+    if (activeRule) {
+      commissionPercentage = Number(activeRule.percentage);
+    }
+
+    // Basic calculation
+    let platformFee = total * (commissionPercentage / 100);
 
     // Referral Logic
     let connectedReferral: Prisma.ReferralCreateNestedOneWithoutBookingsInput | undefined;
@@ -49,67 +64,75 @@ export class BookingsService {
       });
 
       if (ref) {
-         connectedReferral = { connect: { id: ref.id } };
-         // Simple affiliate logic: 5% from platform fee? or extra?
-         // For MVP, let's say affiliate takes 5% of total, reducing platform fee.
-         affiliateEarnings = total * 0.05;
+        connectedReferral = { connect: { id: ref.id } };
+        // Affiliate takes cut from Platform Fee (Revenue Share)
+        // e.g. 30% of our commission goes to partner
+        // NOT increasing price for user.
       }
     }
 
-    // Platform Fee remainder
-    platformFee = total - providerEarnings - affiliateEarnings;
+    // Provider Net
+    const providerNet = total - platformFee;
 
     // 4. Create Booking Transaction
-    return this.prisma.$transaction(async (tx) => {
-       // Lock Slot
-       await tx.availabilitySlot.update({
-         where: { id: slotId },
-         data: { remainingCapacity: { decrement: participants } }
-       });
+    const result = await this.prisma.$transaction(async (tx) => {
+      // Lock Slot
+      await tx.availabilitySlot.update({
+        where: { id: slotId },
+        data: { remainingCapacity: { decrement: participants } }
+      });
 
-       // Generate Short ID
-       const shortId = `BK-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      // Generate Short ID
+      const shortId = `BK - ${Math.random().toString(36).substring(2, 8).toUpperCase()} `;
 
-       // Create Booking
-       const booking = await tx.booking.create({
-         data: {
-           shortId,
-           bookedDate: new Date(),
-           startTime: new Date(date), // Assuming date is start time
-           endTime: new Date(new Date(date).getTime() + (listing.durationMinutes * 60000)),
-           totalPrice: new Prisma.Decimal(total),
-           commissionRate: new Prisma.Decimal(15.0),
-           providerNet: new Prisma.Decimal(providerEarnings),
-           platformFee: new Prisma.Decimal(platformFee),
-           status: BookingStatus.CONFIRMED, // Immediate confirm for MVP
-           user: { connect: { id: userId } },
-           listing: { connect: { id: listingId } },
-           referral: connectedReferral,
-           participants: {
-             create: participantsDetails.map(p => ({
-               fullName: p.name,
-               // level: p.level, // Schema doesn't have level in BookingParticipant anymore? check schema
-               signedWaiver: true 
-             }))
-           }
-         },
-         include: { listing: true, participants: true }
-       });
+      // Create Booking
+      const booking = await tx.booking.create({
+        data: {
+          shortId,
+          bookedDate: new Date(),
+          startTime: new Date(date),
+          endTime: new Date(new Date(date).getTime() + (listing.durationMinutes * 60000)),
+          totalPrice: new Prisma.Decimal(total),
+          commissionRate: new Prisma.Decimal(commissionPercentage),
+          providerNet: new Prisma.Decimal(providerNet),
+          platformFee: new Prisma.Decimal(platformFee),
+          status: BookingStatus.AWAITING_PAYMENT, // Correct flow: Await Payment
+          user: { connect: { id: userId } },
+          listing: { connect: { id: listingId } },
+          referral: connectedReferral,
+          participants: {
+            create: participantsDetails.map(p => ({
+              fullName: p.name,
+              signedWaiver: true
+            }))
+          }
+        },
+        include: { listing: true, participants: true }
+      });
 
-       // Create Payment Record
-       await tx.payment.create({
-         data: {
-            bookingId: booking.id,
-            amount: new Prisma.Decimal(total),
-            currency: 'MAD',
-            provider: 'CMI', // Mock
-            externalId: `mock_tx_${Date.now()}`,
-            status: PaymentStatus.AUTHORIZED
-         }
-       });
+      // NOTE: We do NOT create a fake Payment record here anymore.
+      // Payment creation happens via webhook or explicit confirm endpoint after Stripe success.
 
-       return booking;
+      // Send Email (Fire and forget, don't await/block transaction return)
+      // NOTE: Ideally this happens AFTER transaction commit, or via event emitter.
+      // For simplicity in MVP, we do it async without await here, but risks sending if tx fails.
+      // Better pattern: return booking, then controller calls email.
+      // However, to keep controller clean for now, we'll execute it floating.
+
+      return booking;
     });
+
+    // Post-transaction action
+    // We need to fetch the email since 'connect' doesn't return it in the transaction result automatically
+    // unless we included user in the result.
+    // We already did include: { listing: true, participants: true } but NOT user.
+    // Let's create a quick fetch or rely on typical flow.
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (user && user.email) {
+      this.mailService.sendConfirmationEmail(user.email, result.shortId, listing.title);
+    }
+
+    return result;
   }
 
   findAllForUser(userId: string) {

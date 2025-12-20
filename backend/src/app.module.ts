@@ -9,6 +9,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuditInterceptor } from './common/interceptors/audit.interceptor';
+import { MailService } from './common/mail.service';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ProvidersModule } from './providers/providers.module';
@@ -25,6 +26,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { ConfigModule } from '@nestjs/config';
 import { PartnersModule } from './partners/partners.module';
 import { AdminModule } from './admin/admin.module';
+import { StorageModule } from './storage/storage.module';
 
 @Module({
   imports: [
@@ -51,6 +53,7 @@ import { AdminModule } from './admin/admin.module';
     AdminModule,
     PaymentsModule,
     IncidentReportsModule,
+    StorageModule,
     // Logging Service
     WinstonModule.forRoot({
       transports: [
@@ -81,6 +84,7 @@ import { AdminModule } from './admin/admin.module';
       provide: APP_INTERCEPTOR,
       useClass: AuditInterceptor,
     },
+    MailService,
   ],
 })
 export class AppModule { }

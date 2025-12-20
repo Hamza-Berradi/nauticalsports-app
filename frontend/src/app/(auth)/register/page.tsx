@@ -47,11 +47,11 @@ export default function RegisterPage() {
             // OR ideally direct to dashboard if backend returns token.
             // Backend AuthService.register calls login(user) at the end! 
             // So we DO get a token.
-            
+
             // For now, let's keep it simple: redirect to login to force clean state or handle token here.
             // User requested "redirect to complet there profile inside the dashboard".
             // So we should probably log them in automatically.
-            
+
             // Let's try to auto-login if the API returns token
             // But for safety/simplicity in this file, let's redirect to login with a flag.
             router.push('/login?registered=true');
@@ -64,9 +64,7 @@ export default function RegisterPage() {
 
     return (
         <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 font-sans bg-[#050A1B] relative">
-            <Link href="/" className="absolute top-8 left-8 text-white/50 hover:text-white flex items-center gap-2 transition-colors z-50 font-bold text-sm tracking-wide">
-                <ArrowLeft size={18} /> Back to Home
-            </Link>
+
             {/* Left Col - Image */}
             <div className="relative hidden lg:block overflow-hidden order-2">
                 <div className="absolute inset-0 bg-[#020617]/20 mix-blend-multiply z-10"></div>

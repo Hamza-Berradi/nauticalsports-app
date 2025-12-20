@@ -138,7 +138,7 @@ export interface Booking {
     shortId: string;
     startTime: string;
     totalPrice: number;
-    status: 'DRAFT' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
+    status: 'DRAFT' | 'AWAITING_PAYMENT' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
     user?: User;
     listing?: Activity;
 }

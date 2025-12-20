@@ -106,9 +106,7 @@ export default function PartnerSignup() {
 
                 <div className="w-full max-w-md relative z-10">
                     <div className="mb-10">
-                        <Link href="/" className="inline-flex items-center gap-2 text-white font-black text-xl mb-8 hover:text-teal-400 transition-colors">
-                            <span className="tracking-widest uppercase text-xs">← Back to Home</span>
-                        </Link>
+
                         <h2 className="text-3xl font-black text-white mb-2">Become a Partner</h2>
                         <p className="text-slate-400 text-sm">Join our affiliate network and start earning.</p>
                     </div>

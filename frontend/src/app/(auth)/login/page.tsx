@@ -42,9 +42,7 @@ export default function LoginPage() {
 
     return (
         <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 font-sans bg-[#050A1B] relative">
-            <Link href="/" className="absolute top-8 left-8 text-white/50 hover:text-white flex items-center gap-2 transition-colors z-50 font-bold text-sm tracking-wide">
-                <ArrowLeft size={18} /> Back to Home
-            </Link>
+
             {/* Left Col - Image */}
             <div className="relative hidden lg:block overflow-hidden">
                 <div className="absolute inset-0 bg-[#020617]/40 mix-blend-multiply z-10"></div>
