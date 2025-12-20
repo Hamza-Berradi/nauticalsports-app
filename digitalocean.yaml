@@ -4,7 +4,7 @@ services:
 - name: backend
   dockerfile_path: backend/Dockerfile
   source_dir: .
-  http_port: 4000
+  http_port: 8080
   instance_count: 1
   instance_size_slug: basic-xxs
   envs:
@@ -16,6 +16,8 @@ services:
     type: SECRET
   - key: NODE_OPTIONS
     value: "--max-old-space-size=460"
+  - key: PORT
+    value: "8080"
   - key: SPACES_KEY
     scope: RUN_TIME
     type: SECRET
@@ -35,7 +37,7 @@ services:
 - name: frontend
   dockerfile_path: frontend/Dockerfile
   source_dir: .
-  http_port: 3000
+  http_port: 8080
   instance_count: 1
   instance_size_slug: basic-xxs
   envs:
@@ -44,6 +46,8 @@ services:
     value: ${backend.PUBLIC_URL}
   - key: NODE_OPTIONS
     value: "--max-old-space-size=460"
+  - key: PORT
+    value: "8080"
 
 databases:
 - engine: PG
