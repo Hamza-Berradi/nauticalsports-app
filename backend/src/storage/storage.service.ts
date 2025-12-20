@@ -1,68 +1,60 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
-import { Upload } from '@aws-sdk/lib-storage';
+import { Storage } from '@google-cloud/storage';
 import { v4 as uuidv4 } from 'uuid';
 import * as path from 'path';
 
+/**
+ * Service to handle file uploads to Google Cloud Storage (GCS).
+ */
 @Injectable()
 export class StorageService {
     private readonly logger = new Logger(StorageService.name);
-    private s3Client: S3Client;
-    private bucket: string;
-    private region: string;
-    private endpoint: string;
+    private storage: Storage;
+    private bucketName: string;
 
     constructor(private configService: ConfigService) {
-        this.region = this.configService.get<string>('SPACES_REGION') || 'fra1';
-        this.endpoint = this.configService.get<string>('SPACES_ENDPOINT') || `https://${this.region}.digitaloceanspaces.com`;
-        this.bucket = this.configService.get<string>('SPACES_BUCKET') || 'nauticalsports';
-
-        this.s3Client = new S3Client({
-            endpoint: this.endpoint,
-            region: this.region,
-            credentials: {
-                accessKeyId: this.configService.get<string>('SPACES_KEY') || '',
-                secretAccessKey: this.configService.get<string>('SPACES_SECRET') || '',
-            },
-        });
+        // If running in Cloud Run, authentication is automatic (via service account).
+        // Locally, it looks for GOOGLE_APPLICATION_CREDENTIALS json file.
+        this.storage = new Storage();
+        this.bucketName = this.configService.get<string>('GCS_BUCKET_NAME') || 'nauticalsports-assets';
     }
 
     /**
-     * Uploads a file to DigitalOcean Spaces
+     * Uploads a file to Google Cloud Storage.
      * @param file The file object from Multer
      * @param folder The folder path within the bucket (optional)
      * @returns The public URL of the uploaded file
      */
     async uploadFile(file: Express.Multer.File, folder: string = 'uploads'): Promise<string> {
         const filename = `${uuidv4()}${path.extname(file.originalname)}`;
-        const key = `${folder}/${filename}`;
+        const destination = `${folder}/${filename}`;
+        const bucket = this.storage.bucket(this.bucketName);
+        const blob = bucket.file(destination);
 
-        try {
-            const upload = new Upload({
-                client: this.s3Client,
-                params: {
-                    Bucket: this.bucket,
-                    Key: key,
-                    Body: file.buffer,
-                    ContentType: file.mimetype,
-                    ACL: 'public-read', // Make file publicly accessible
+        return new Promise((resolve, reject) => {
+            const blobStream = blob.createWriteStream({
+                resumable: false,
+                gzip: true, // Compress content
+                metadata: {
+                    cacheControl: 'public, max-age=31536000',
                 },
             });
 
-            await upload.done();
+            blobStream.on('error', (err) => {
+                this.logger.error(`GCS upload error: ${err.message}`, err.stack);
+                reject(err);
+            });
 
-            // Construct public URL
-            // If endpoint contains bucket name (virtual-hosted style), use standard format
-            // Otherwise path-style: endpoint/bucket/key
-            // Spaces commonly uses: https://bucket.region.digitaloceanspaces.com/key
-            const publicUrl = `https://${this.bucket}.${this.region}.digitaloceanspaces.com/${key}`;
+            blobStream.on('finish', () => {
+                // The public URL can be constructed directly.
+                // NOTE: The bucket must be configured to allow public access (Uniform Bucket Level Access + IAM AllUsers:LegacyObjectReader or Storage Object Viewer)
+                const publicUrl = `https://storage.googleapis.com/${this.bucketName}/${destination}`;
+                this.logger.log(`File uploaded to GCS: ${publicUrl}`);
+                resolve(publicUrl);
+            });
 
-            this.logger.log(`File uploaded successfully: ${publicUrl}`);
-            return publicUrl;
-        } catch (error) {
-            this.logger.error(`File upload failed: ${error.message}`, error.stack);
-            throw new Error(`File upload failed: ${error.message}`);
-        }
+            blobStream.end(file.buffer);
+        });
     }
 }

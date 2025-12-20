@@ -1,0 +1,74 @@
+steps:
+  # 1. Build Backend Container
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Build Backend'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/nauticalsports-backend', '-f', 'backend/Dockerfile', '.']
+
+  # 2. Build Frontend Container
+  # Note: NEXT_PUBLIC_API_URL is baked in at build time. We pass it as a build arg.
+  # You must define _BACKEND_URL in your Cloud Build Trigger substitution variables.
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Build Frontend'
+    args: 
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/nauticalsports-frontend'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_API_URL=$_BACKEND_URL'
+      - '-f'
+      - 'frontend/Dockerfile'
+      - '.'
+
+  # 3. Push Backend Image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Push Backend'
+    args: ['push', 'gcr.io/$PROJECT_ID/nauticalsports-backend']
+
+  # 4. Push Frontend Image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Push Frontend'
+    args: ['push', 'gcr.io/$PROJECT_ID/nauticalsports-frontend']
+
+  # 5. Deploy Backend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Deploy Backend'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'nauticalsports-backend'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/nauticalsports-backend'
+      - '--region'
+      - 'europe-west3'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '4000' # NestJS defaults to 4000
+      # Secrets should be handled via Secret Manager, mapping appropriately in the UI.
+
+  # 6. Deploy Frontend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Deploy Frontend'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'nauticalsports-frontend'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/nauticalsports-frontend'
+      - '--region'
+      - 'europe-west3'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '3000' # Next.js defaults to 3000
+
+images:
+  - 'gcr.io/$PROJECT_ID/nauticalsports-backend'
+  - 'gcr.io/$PROJECT_ID/nauticalsports-frontend'
+
+substitutions:
+  _BACKEND_URL: 'https://UPDATE_ME_IN_TRIGGER_SETTINGS_AFTER_FIRST_DEPLOY.com'
